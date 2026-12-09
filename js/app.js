@@ -826,7 +826,7 @@ function vAjustes(){
   const fld=(k,l,t,w)=>'<label class="f'+(w?' w':'')+'"><span>'+l+'</span><input data-c="'+k+'"'+(t?' type="'+t+'"':'')+' value="'+esc(c[k])+'"></label>';
   return '<div class="head"><h1>Ajustes</h1><p>Estos datos salen en la nota de venta. Se guardan al salir de cada campo.</p></div>'+
   '<div class="card"><div class="g2">'+fld('tienda','Nombre de la tienda')+fld('lema','Línea bajo el nombre')+fld('tel','Teléfonos')+fld('dir','Dirección')+fld('horario','Horario')+fld('redes','Redes sociales')+fld('vendedor','Atendido por (por defecto)')+fld('garantia','Garantía por defecto (meses)','number')+'</div></div>'+
-  usersCard()+'<div class="card"><h3 style="margin-bottom:4px">Condiciones de garantía</h3><p class="mut small" style="margin-bottom:8px">Una condición por línea. Escribe «Título. texto…». Usa {meses} para los meses de garantía. Las líneas que empiezan con @reserva solo salen en notas de reserva, y las que empiezan con @armado solo cuando la venta incluye una PC armada.</p><textarea data-c="cond" style="min-height:360px;font-size:14px">'+esc(c.cond||COND0)+'</textarea><div class="actions"><button class="btn" data-act="cond-reset">Restaurar texto original</button></div></div>';
+  usersCard()+'<div class="card"><h3 style="margin-bottom:4px">Hoja de garantía (reverso de la nota)</h3><p class="mut small" style="margin-bottom:8px">PDF en hoja carta con la garantía repetida arriba y abajo, igual en todas. Imprime 50 hojas y córtalas por la mitad: salen 100 ejemplares. Lleva espacio para escribir a mano la vigencia, el número de nota, el cliente y la fecha, y la firma del cliente.</p><div class="actions"><button class="btn blue" data-act="dl-garantia">Descargar PDF de garantía (2 por hoja)</button></div></div><div class="card"><h3 style="margin-bottom:4px">Condiciones de garantía</h3><p class="mut small" style="margin-bottom:8px">Una condición por línea. Escribe «Título. texto…». Usa {meses} para los meses de garantía. Las líneas que empiezan con @reserva solo salen en notas de reserva, y las que empiezan con @armado solo cuando la venta incluye una PC armada.</p><textarea data-c="cond" style="min-height:360px;font-size:14px">'+esc(c.cond||COND0)+'</textarea><div class="actions"><button class="btn" data-act="cond-reset">Restaurar texto original</button></div></div>';
 }
 
 function usersCard(){
@@ -930,14 +930,13 @@ function notaInner(v){
   const ent=Math.floor(c.total+1e-9),cent=Math.round((c.total-ent)*100);
   const tw=String(cf.tienda||'Spider Store').toUpperCase().split(' '),last=tw.pop();
   const rows=its.map(i=>{const g=gHasta(v,i);return '<tr><td class="c">'+n0(i.qty)+'</td><td><b>'+esc(i.desc)+'</b><br><small>'+esc(i.cat)+'</small>'+(i.serie?'<i><s>N.º DE SERIE</s><code>'+esc(i.serie)+'</code></i>':'')+'</td><td class="c g">'+(g?'<b style="font-size:12px">'+n0(i.garantia)+' meses</b><small>hasta '+esc(fmtD(g.hasta))+'</small>':'—')+'</td><td class="r">'+fmt(i.precio)+'</td><td class="r"><b style="font-size:13px">'+fmt(itemSub(i))+'</b></td></tr>'}).join('');
-  const cl=condLines({reserva:res,armado:arm},meses).map(l=>{const m=l.match(/^(.{2,42}?\.)\s+(.*)$/);return '<li>'+(m?'<b>'+esc(m[1])+'</b> '+esc(m[2]):esc(l))+'</li>'}).join('');
   return '<div class="nota">'+CORNERS+HANG+
   '<div class="nh"><div class="nbrand">'+WEB+'<div><b>'+esc(tw.join(' '))+(tw.length?' ':'')+'<span>'+esc(last)+'</span></b><small>'+esc(cf.lema)+'</small></div></div>'+
   '<div class="nnum"><svg class="burst" viewBox="0 0 116 108" aria-hidden="true"><polygon points="'+BURST+'" transform="translate(3 3)" fill="none" stroke="#d62839" stroke-width="2.4"/><polygon points="'+BURST+'" fill="#fff" stroke="#000" stroke-width="2.4" stroke-linejoin="round"/><text class="bt1" x="58" y="43" text-anchor="middle">NOTA DE VENTA</text><text class="bt2" x="58" y="68" text-anchor="middle">N.º '+pad4(v.num)+'</text></svg><span class="nd">'+esc(fmtD(v.fecha))+(v.hora?' · '+esc(v.hora):'')+'</span>'+(res?'<em>Reserva · bajo pedido</em>':'')+'</div></div>'+
   '<div class="info"><div><small>CLIENTE</small><span>'+esc(v.cliente||' ')+'</span></div><div><small>CI / NIT</small><span>'+esc(v.doc||' ')+'</span></div><div><small>FORMA DE PAGO</small><span>'+esc(v.metodo||' ')+'</span></div><div><small>ATENDIDO POR</small><span>'+esc(v.vendedor||' ')+'</span></div></div>'+
   '<div class="tbl"><table><thead><tr><th class="c" style="width:44px">CANT.</th><th>DESCRIPCIÓN</th><th class="c" style="width:98px">GARANTÍA</th><th class="r" style="width:88px">P. UNIT.</th><th class="r" style="width:96px">SUBTOTAL</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
   '<div class="tw"><div class="son">Son: '+esc(cap(numLetras(ent)))+' '+pad2(cent)+'/100 bolivianos.'+(v.obs?'<small>Obs.: '+esc(v.obs)+'</small>':'')+'</div><div class="tb"><div class="gt"><span>TOTAL</span><span>'+fmt(c.total)+'</span></div>'+(res?'<div><span>A cuenta</span><span>'+fmt(c.cobrado)+'</span></div><div><span>Saldo</span><span>'+fmt(c.saldo)+'</span></div>':'')+'</div></div>'+
-  '<div class="gar"><div class="gh">'+SHIELD+'<b>GARANTÍA <span>SPIDER STORE</span> · '+meses+' MESES</b><small>Lo que cubre y lo que no, clarito.</small></div><ol>'+cl+'</ol></div>'+
+  '<p class="nnote">Las condiciones de la garantía están impresas en el reverso de esta nota. Al retirar el producto o firmar, el cliente declara haberlas leído y aceptado.</p>'+
   '<div class="fir"><div>ENTREGUÉ CONFORME</div><div>RECIBÍ CONFORME</div></div>'+
   '<div class="pie"><div class="bub">¡Gracias por tu <span>compra</span>!</div><p>'+esc([cf.tel,cf.dir].filter(Boolean).join('  ·  '))+'<br>'+esc(cf.horario||'')+(cf.redes?'  ·  <span>'+esc(cf.redes)+'</span>':'')+'</p></div></div>';
 }
@@ -952,31 +951,28 @@ function fitNota(){
   const w=$('#nwrap'),s=$('#nscale');if(!w||!s||!s.firstElementChild)return;
   const sc=Math.min(1,w.clientWidth/720);s.style.transformOrigin='top left';s.style.transform='scale('+sc+')';w.style.height=(s.firstElementChild.offsetHeight*sc)+'px';
 }
-/* ===== PDF real de la nota (pdf-lib, sin red) ===== */
-async function notaPdfBuild(v,FS){
-  const {PDFDocument,StandardFonts,rgb}=PDFLib;
-  const doc=await PDFDocument.create();
-  doc.setTitle('Nota de venta '+pad4(v.num)+' - '+(S.cfg.tienda||'Spider Store'));
-  doc.setProducer('Spider Store');doc.setCreator('Spider Store · Ventas');
+/* ===== PDF real (pdf-lib, sin red): MEDIA CARTA (21,6 x 14 cm) ===== */
+const HW=612,HH=396,MX=30,CW=HW-2*MX;
+async function pdfKit(doc){
+  const {StandardFonts,rgb}=PDFLib;
   const F=await doc.embedFont(StandardFonts.Helvetica),B=await doc.embedFont(StandardFonts.HelveticaBold),O=await doc.embedFont(StandardFonts.HelveticaOblique),M=await doc.embedFont(StandardFonts.CourierBold);
-  const PW=612,PH=792,MX=30,MT=28,MB=26,CW=PW-2*MX;
   const K=rgb(0,0,0),RED=rgb(.839,.157,.224),GR=rgb(.38,.38,.38),W=rgb(1,1,1),LG=rgb(.94,.94,.94);
-  const okc=new Map();
+  const okc=new Map();let pg=null;
   const clean=(s,f)=>{
     s=String(s==null?'':s).replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/\s+/g,' ');
     let o='';for(const ch of s){const k=ch+(f===M?'m':'h');let r=okc.get(k);if(r===undefined){try{f.widthOfTextAtSize(ch,1);r=ch}catch(e){r='?'}okc.set(k,r)}o+=r}
     return o;
   };
   const wd=(s,f,sz,sp)=>f.widthOfTextAtSize(s,sz)+(sp||0)*s.length;
-  let pg,y;
-  const path=(d,o)=>pg.drawSvgPath(d,Object.assign({x:0,y:PH},o));
+  const path=(d,o)=>pg.drawSvgPath(d,Object.assign({x:0,y:HH},o));
   const rr=(x,t,w,h,r)=>`M${x+r} ${t}H${x+w-r}Q${x+w} ${t} ${x+w} ${t+r}V${t+h-r}Q${x+w} ${t+h} ${x+w-r} ${t+h}H${x+r}Q${x} ${t+h} ${x} ${t+h-r}V${t+r}Q${x} ${t} ${x+r} ${t}Z`;
-  const T=(s,x,by,o)=>{ /* by = línea base en coords PDF */
+  /* T: t = línea base medida desde arriba de la media hoja */
+  const T=(s,x,t,o)=>{
     o=o||{};const f=o.f||F,sz=o.sz||9;s=clean(s,f);if(!s)return 0;
-    const sp=o.sp||0,w=wd(s,f,sz,sp)-(sp?sp:0);
+    const sp=o.sp||0,w=wd(s,f,sz,sp)-(sp?sp:0),y=HH-t;
     if(o.al==='r')x-=w;else if(o.al==='c')x-=w/2;
-    if(!sp)pg.drawText(s,{x,y:by,size:sz,font:f,color:o.c||K});
-    else{let cx=x;for(const ch of s){pg.drawText(ch,{x:cx,y:by,size:sz,font:f,color:o.c||K});cx+=f.widthOfTextAtSize(ch,sz)+sp}}
+    if(!sp)pg.drawText(s,{x,y,size:sz,font:f,color:o.c||K});
+    else{let cx=x;for(const ch of s){pg.drawText(ch,{x:cx,y,size:sz,font:f,color:o.c||K});cx+=f.widthOfTextAtSize(ch,sz)+sp}}
     return w;
   };
   const wrap=(s,f,sz,mw)=>{
@@ -998,164 +994,222 @@ async function notaPdfBuild(v,FS){
       o.x=cur.length?cw+sw:0;cw=o.x+ww;cur.push(o)});
     if(cur.length)lines.push(cur);return lines;
   };
-  const dash=(x1,t,x2,o)=>pg.drawLine({start:{x:x1,y:PH-t},end:{x:x2,y:PH-t},thickness:o&&o.th||.6,color:o&&o.c||GR,dashArray:o&&o.solid?undefined:[2,2]});
-  /* telaraña de esquina: (cx,cy)=esquina top-left coords, sx/sy=±1 */
-  const webCorner=(cx,cy,sx,sy,L)=>{
-    const angs=[0,.3,.62,.95,1.2,Math.PI/2].map(a=>a),R=[.28,.52,.78];
-    angs.forEach(a=>{path(`M${cx} ${cy}L${cx+sx*L*Math.cos(a)} ${cy+sy*L*Math.sin(a)}`,{borderColor:GR,borderWidth:.5})});
-    R.forEach(r=>{let d='';for(let i=0;i<angs.length-1;i++){const a1=angs[i],a2=angs[i+1],m=(a1+a2)/2,rr0=L*r;
-      const p1=[cx+sx*rr0*Math.cos(a1),cy+sy*rr0*Math.sin(a1)],p2=[cx+sx*rr0*Math.cos(a2),cy+sy*rr0*Math.sin(a2)],pm=[cx+sx*rr0*.9*Math.cos(m),cy+sy*rr0*.9*Math.sin(m)];
+  const dash=(x1,t,x2,o)=>pg.drawLine({start:{x:x1,y:HH-t},end:{x:x2,y:HH-t},thickness:o&&o.th||.6,color:o&&o.c||GR,dashArray:o&&o.solid?undefined:[2,2]});
+  const web=(cx,cy,sx,sy,L)=>{
+    const angs=[0,.3,.62,.95,1.2,Math.PI/2],R=[.3,.56,.82];
+    angs.forEach(a=>path(`M${cx} ${cy}L${cx+sx*L*Math.cos(a)} ${cy+sy*L*Math.sin(a)}`,{borderColor:GR,borderWidth:.45}));
+    R.forEach(r=>{let d='';for(let i=0;i<angs.length-1;i++){const a1=angs[i],a2=angs[i+1],m=(a1+a2)/2,r0=L*r;
+      const p1=[cx+sx*r0*Math.cos(a1),cy+sy*r0*Math.sin(a1)],p2=[cx+sx*r0*Math.cos(a2),cy+sy*r0*Math.sin(a2)],pm=[cx+sx*r0*.9*Math.cos(m),cy+sy*r0*.9*Math.sin(m)];
       d+=(i?'':`M${p1[0]} ${p1[1]}`)+`Q${pm[0]} ${pm[1]} ${p2[0]} ${p2[1]}`}
-      path(d,{borderColor:GR,borderWidth:.5})});
+      path(d,{borderColor:GR,borderWidth:.45})});
   };
-  const frame=()=>{
-    path(rr(14,14,PW-28,PH-28,10),{borderColor:K,borderWidth:1.6});
-    path(rr(18,18,PW-36,PH-36,7),{borderColor:K,borderWidth:.5});
-    webCorner(14,14,1,1,58);webCorner(PW-14,PH-14,-1,-1,58);
+  const page=()=>{
+    pg=doc.addPage([HW,HH]);
+    path(rr(15,15,HW-30,HH-30,9),{borderColor:K,borderWidth:1.5});
+    path(rr(18.5,18.5,HW-37,HH-37,6.5),{borderColor:K,borderWidth:.5});
+    web(15,15,1,1,26);web(HW-15,HH-15,-1,-1,26);
   };
-  const newPage=()=>{pg=doc.addPage([PW,PH]);frame();y=PH-MT-6};
-  const room=h=>y-h>=MB+4;
-  newPage();
+  return {F,B,O,M,K,RED,GR,W,LG,clean,wd,path,rr,T,wrap,wrapRich,dash,page,circle:(x,t,r,o)=>pg.drawCircle(Object.assign({x,y:HH-t,size:r},o))};
+}
 
-  /* ---- datos ---- */
+/* ----- frente: nota de venta compacta (datos de la venta) ----- */
+async function notaPdfBuild(v){
+  const {PDFDocument}=PDFLib;
+  const doc=await PDFDocument.create();
+  doc.setTitle('Nota de venta '+pad4(v.num)+' - '+(S.cfg.tienda||'Spider Store'));
+  doc.setProducer('Spider Store');doc.setCreator('Spider Store · Ventas');
+  const k=await pdfKit(doc),{F,B,O,M,K,RED,GR,W,LG,clean,wd,path,rr,T,wrap,dash}=k;
   const c=calc(v),cf=S.cfg,its=v.items||[],res=v.estado==='reservada';
-  const arm=its.some(i=>i.cat==='PC armada');
-  const meses=Math.max(0,...its.map(i=>n0(i.garantia)))||n0(cf.garantia)||12;
   const ent=Math.floor(c.total+1e-9),cent=Math.round((c.total-ent)*100);
   const tw=String(cf.tienda||'Spider Store').toUpperCase().split(' '),last=tw.pop(),first=tw.join(' ');
-
-  /* ---- encabezado ---- */
-  const top=PH-y; /* top-coords */
-  const wx=MX+24,wy=top+26;
-  [[0,-24],[21,-12],[21,12],[0,24],[-21,12],[-21,-12]].forEach(p=>path(`M${wx} ${wy}L${wx+p[0]} ${wy+p[1]}`,{borderColor:K,borderWidth:1.2}));
-  [8,15,22].forEach(r=>{let d='';for(let k=0;k<6;k++){const a=-Math.PI/2+k*Math.PI/3,px=wx+r*Math.cos(a)*(r===22?1:.95),py=wy+r*Math.sin(a)*(r===22?1:.95);d+=(k?'L':'M')+px+' '+py}path(d+'Z',{borderColor:K,borderWidth:r===22?1.2:.8})});
-  const bx=MX+56,bsz=30;let bw=0;
-  if(first){bw=T(first+' ',bx,y-34,{f:B,sz:bsz,sp:1.2})+4}
-  T(last,bx+bw,y-34,{f:B,sz:bsz,sp:1.2,c:RED});
-  T(cf.lema||'',bx+1,y-48,{f:B,sz:7.6,sp:1.1,c:GR});
-  T(cf.tel||'',bx+1,y-60,{f:F,sz:7.4,c:GR});
-  /* ráfaga */
-  const bcx=PW-MX-54,bcy=top+50,pts=(R,r,n)=>{let d='';for(let k=0;k<n*2;k++){const a=Math.PI*k/n-Math.PI/2,rad=k%2?r:R;d+=(k?'L':'M')+(bcx+rad*Math.cos(a))+' '+(bcy+rad*Math.sin(a))}return d+'Z'};
-  const burstD=pts(46,35,14);
-  pg.drawSvgPath(burstD,{x:3,y:PH-3,borderColor:RED,borderWidth:1.6});
-  path(burstD,{color:W,borderColor:K,borderWidth:1.8});
-  T('NOTA DE VENTA',bcx,PH-(bcy-9),{f:B,sz:6.3,al:'c',sp:.2});
-  T('N.º '+pad4(v.num),bcx,PH-(bcy+12),{f:B,sz:17.5,al:'c'});
-  const dtx=fmtD(v.fecha)+(v.hora?' · '+v.hora:'');
-  T(dtx,bcx-54,PH-(bcy-2),{f:B,sz:9.5,al:'r'});
-  if(res)T('Reserva · bajo pedido',bcx-54,PH-(bcy+11),{f:O,sz:8.5,al:'r',c:RED});
-  y=PH-(top+100);
-
-  /* ---- datos del cliente ---- */
+  const header=()=>{
+    const wx=MX+28,wy=39;
+    [[0,-11],[9.5,-5.5],[9.5,5.5],[0,11],[-9.5,5.5],[-9.5,-5.5]].forEach(p=>path(`M${wx} ${wy}L${wx+p[0]} ${wy+p[1]}`,{borderColor:K,borderWidth:.9}));
+    [3.8,7.2,11].forEach(r=>{let d='';for(let q=0;q<6;q++){const a=-Math.PI/2+q*Math.PI/3;d+=(q?'L':'M')+(wx+r*Math.cos(a))+' '+(wy+r*Math.sin(a))}path(d+'Z',{borderColor:K,borderWidth:r===11?.9:.6})});
+    const bx=MX+46,bsz=18;let bw=0;
+    if(first)bw=T(first+' ',bx,41,{f:B,sz:bsz,sp:.8})+3;
+    T(last,bx+bw,41,{f:B,sz:bsz,sp:.8,c:RED});
+    T(cf.lema||'',bx+1,50,{f:B,sz:5.6,sp:.8,c:GR});
+    T(cf.tel||'',bx+1,58,{f:F,sz:6,c:GR});
+    const bcx=HW-MX-30,bcy=41,pts=(R,r,n)=>{let d='';for(let q=0;q<n*2;q++){const a=Math.PI*q/n-Math.PI/2,rad=q%2?r:R;d+=(q?'L':'M')+(bcx+rad*Math.cos(a))+' '+(bcy+rad*Math.sin(a))}return d+'Z'};
+    const bd=pts(25,19.5,14);
+    path(bd,{x:1.8,y:HH-1.8,borderColor:RED,borderWidth:1.2});
+    path(bd,{color:W,borderColor:K,borderWidth:1.4});
+    T('NOTA DE VENTA',bcx,bcy-5,{f:B,sz:3.9,al:'c',sp:.1});
+    T('N.º '+pad4(v.num),bcx,bcy+6,{f:B,sz:9,al:'c'});
+    T(fmtD(v.fecha)+(v.hora?' · '+v.hora:''),bcx-31,bcy-2,{f:B,sz:8,al:'r'});
+    if(res)T('Reserva · bajo pedido',bcx-31,bcy+8,{f:O,sz:7,al:'r',c:RED});
+  };
+  k.page();header();
+  /* datos del cliente */
   const lab=[['CLIENTE',v.cliente],['CI / NIT',v.doc],['FORMA DE PAGO',v.metodo],['ATENDIDO POR',v.vendedor]];
-  const gap=7,bw4=(CW-3*gap)/4,ih=30,it=PH-y;
-  lab.forEach((l,k)=>{const x=MX+k*(bw4+gap);
-    path(rr(x,it,bw4,ih,5),{color:LG,borderColor:K,borderWidth:.9});
-    T(l[0],x+6,PH-(it+10),{f:B,sz:5.8,sp:.8,c:GR});
-    let vs=9.5,val=clean(l[1]||' ',B);while(vs>6.5&&wd(val,B,vs)>bw4-12)vs-=.3;if(wd(val,B,vs)>bw4-12)val=wrap(val,B,vs,bw4-12)[0];T(val,x+6,PH-(it+23),{f:B,sz:vs});
+  const gap=6,bw4=(CW-3*gap)/4,ih=20,it=69;
+  lab.forEach((l,q)=>{const x=MX+q*(bw4+gap);
+    path(rr(x,it,bw4,ih,3.5),{color:LG,borderColor:K,borderWidth:.7});
+    T(l[0],x+5,it+7,{f:B,sz:4.6,sp:.6,c:GR});
+    let vs=8,val=clean(l[1]||' ',B);while(vs>5.8&&wd(val,B,vs)>bw4-10)vs-=.3;if(wd(val,B,vs)>bw4-10)val=wrap(val,B,vs,bw4-10)[0];
+    T(val,x+5,it+16,{f:B,sz:vs});
   });
-  y-=ih+10;
-
-  /* ---- tabla ---- */
-  const cols={q:36,g:86,p:64,s:74},dw=CW-cols.q-cols.g-cols.p-cols.s;
+  /* tabla */
+  const cols={q:28,g:62,p:52,s:60},dw=CW-cols.q-cols.g-cols.p-cols.s;
   const xq=MX,xd=MX+cols.q,xg=xd+dw,xp=xg+cols.g,xs=xp+cols.p;
-  const tHead=()=>{const t=PH-y;
-    path(rr(MX,t,CW,17,4),{color:K});
-    T('CANT.',xq+cols.q/2,PH-(t+11.5),{f:B,sz:6.4,sp:.8,c:W,al:'c'});
-    T('DESCRIPCIÓN',xd+6,PH-(t+11.5),{f:B,sz:6.4,sp:.8,c:W});
-    T('GARANTÍA',xg+cols.g/2,PH-(t+11.5),{f:B,sz:6.4,sp:.8,c:W,al:'c'});
-    T('P. UNIT.',xs-6,PH-(t+11.5),{f:B,sz:6.4,sp:.8,c:W,al:'r'});
-    T('SUBTOTAL',MX+CW-6,PH-(t+11.5),{f:B,sz:6.4,sp:.8,c:W,al:'r'});
-    y-=17+2;};
+  let t=it+ih+5;
+  const tHead=()=>{
+    path(rr(MX,t,CW,12,3),{color:K});
+    const b=t+8.4;
+    T('CANT.',xq+cols.q/2,b,{f:B,sz:5,sp:.5,c:W,al:'c'});
+    T('DESCRIPCIÓN',xd+5,b,{f:B,sz:5,sp:.5,c:W});
+    T('GARANTÍA',xg+cols.g/2,b,{f:B,sz:5,sp:.5,c:W,al:'c'});
+    T('P. UNIT.',xs-5,b,{f:B,sz:5,sp:.5,c:W,al:'r'});
+    T('SUBTOTAL',MX+CW-5,b,{f:B,sz:5,sp:.5,c:W,al:'r'});
+    t+=13.5;
+  };
+  const resH=res?20:0,NOTE_T=336,BOT=HH-22;
+  const lastRowLimit=()=>NOTE_T-(7+16+resH+2);
   tHead();
-  its.forEach(i=>{
-    const g=gHasta(v,i);
-    const dl=wrap(i.desc||'',B,9.6,dw-12),sl=i.serie?wrap(i.serie,M,8.2,dw-12-40):[];
-    const rh=Math.max(24,6+dl.length*11.5+9+(sl.length?4+sl.length*10:0));
-    if(!room(rh+160)){newPage();tHead()}
-    let by=y-6-8;
-    dl.forEach(s=>{T(s,xd+6,by,{f:B,sz:9.6});by-=11.5});
-    T(i.cat||'',xd+6,by+1,{f:F,sz:6.8,c:GR});by-=9;
-    if(sl.length){by-=4;
-      const lt=PH-(by+7);path(rr(xd+6,lt,36,9,2.5),{color:K});T('N.º SERIE',xd+24,by+1.6,{f:B,sz:5.2,al:'c',c:W,sp:.3});
-      sl.forEach((s,k)=>{T(s,xd+46,by+(k?0:0),{f:M,sz:8.2});by-=10})}
-    const mid=y-rh/2;
-    T(String(n0(i.qty)),xq+cols.q/2,mid-3.5,{f:B,sz:10.5,al:'c'});
-    if(g){T(n0(i.garantia)+' meses',xg+cols.g/2,mid+1,{f:B,sz:8.6,al:'c'});T('hasta '+fmtD(g.hasta),xg+cols.g/2,mid-8,{f:F,sz:6.6,al:'c',c:GR})}
-    else T('—',xg+cols.g/2,mid-3,{f:F,sz:9,al:'c'});
-    T(fmt(i.precio),xs-6,mid-3,{f:F,sz:8.8,al:'r'});
-    T(fmt(itemSub(i)),MX+CW-6,mid-3.5,{f:B,sz:10,al:'r'});
-    y-=rh;dash(MX,PH-y,MX+CW);
+  its.forEach((i,idx)=>{
+    const g=gHasta(v,i),DS=7.8,CS=5.6,SS=6.6,cat=i.cat||'';
+    const dl=wrap(i.desc||'',B,DS,dw-10),sr=i.serie?clean(i.serie,M):'';
+    /* una sola linea si no hay serie y la categoria cabe al lado; si no, segunda linea con categoria y serie */
+    const inlineCat=dl.length===1&&!sr&&wd(dl[0],B,DS)+wd(clean(cat,F),F,CS)+10<=dw-10;
+    const l2=!inlineCat&&(cat||sr);
+    const rh=Math.max(13,2.6+dl.length*8.2+(l2?6.4:0)+1.2);
+    const lim=idx===its.length-1?lastRowLimit():BOT-6;
+    if(t+rh>lim){k.page();t=26;tHead()}
+    let b=t+2.6+6.1;
+    dl.forEach(s=>{T(s,xd+5,b,{f:B,sz:DS});b+=8.2});b-=8.2;
+    if(inlineCat)T(cat,xd+5+wd(dl[0],B,DS)+6,b,{f:F,sz:CS,c:GR});
+    else if(l2){b+=6.3;let cx=xd+5;if(cat)cx+=T(cat,cx,b,{f:F,sz:CS,c:GR})+8;
+      if(sr){cx+=T('N.º SERIE',cx,b,{f:B,sz:4.4,c:GR,sp:.3})+4;T(sr,cx,b,{f:M,sz:SS})}}
+    const mid=t+rh/2;
+    T(String(n0(i.qty)),xq+cols.q/2,mid+2.8,{f:B,sz:8.6,al:'c'});
+    if(g){T(n0(i.garantia)+' meses',xg+cols.g/2,mid-.2,{f:B,sz:7,al:'c'});T('hasta '+fmtD(g.hasta),xg+cols.g/2,mid+6,{f:F,sz:5,al:'c',c:GR})}
+    else T('—',xg+cols.g/2,mid+2.8,{f:F,sz:7.5,al:'c'});
+    T(fmt(i.precio),xs-5,mid+2.8,{f:F,sz:7.6,al:'r'});
+    T(fmt(itemSub(i)),MX+CW-5,mid+2.8,{f:B,sz:8.4,al:'r'});
+    t+=rh;dash(MX,t,MX+CW);
   });
-  y-=10;
-
-  /* ---- total ---- */
-  const nl=res?3:1,tbw=186,tbh=22+(res?2*15:0);
-  const son=wrap('Son: '+cap(numLetras(ent))+' '+pad2(cent)+'/100 bolivianos.',B,8.6,CW-tbw-20);
-  const ob=v.obs?wrap('Obs.: '+v.obs,F,7.4,CW-tbw-20):[];
-  const need=Math.max(tbh,son.length*11+ob.length*9+4);
-  if(!room(need+330)){newPage()}
-  const tt=PH-y;
-  let sy=y-9;son.forEach(s=>{T(s,MX+2,sy,{f:B,sz:8.6});sy-=11});ob.forEach(s=>{T(s,MX+2,sy-1,{f:O,sz:7.4,c:GR});sy-=9});
-  path(rr(PW-MX-tbw,tt,tbw,22,5),{color:K});
-  T('TOTAL',PW-MX-tbw+10,PH-(tt+15),{f:B,sz:9,sp:1,c:W});T(fmt(c.total),PW-MX-8,PH-(tt+15.5),{f:B,sz:12.5,al:'r',c:W});
-  if(res){
-    [['A cuenta',c.cobrado],['Saldo',c.saldo]].forEach((r,k)=>{const ty=tt+22+(k+1)*14;T(r[0],PW-MX-tbw+10,PH-ty+1,{f:F,sz:8.8});T(fmt(r[1]),PW-MX-8,PH-ty+1,{f:B,sz:9,al:'r'});dash(PW-MX-tbw,ty+3,PW-MX-2)});
-  }
-  y-=need+12;
-
-  /* ---- garantía ---- */
-  const cl=condLines({reserva:res,armado:arm},meses).map(l=>{const m=l.match(/^(.{2,42}?\.)\s+(.*)$/);return m?[m[1],m[2]]:['',l]});
-  const fs=FS,ld=FS*1.17,pad=8,cg=14,colW=(CW-2*pad-cg)/2,txW=colW-14;
-  const blocks=cl.map((p,k)=>{const lines=wrapRich([{t:p[0]+(p[0]?' ':''),f:B},{t:p[1],f:F}],fs,txW);return {n:k+1,lines,h:lines.length*ld+3.2}});
-  const tot=blocks.reduce((a,b)=>a+b.h,0);let acc=0,split=blocks.length;
-  for(let k=0;k<blocks.length;k++){if(acc+blocks[k].h/2>=tot/2){split=k;break}acc+=blocks[k].h}
-  const colA=blocks.slice(0,split),colB=blocks.slice(split);
-  const hA=colA.reduce((a,b)=>a+b.h,0),hB=colB.reduce((a,b)=>a+b.h,0),bodyH=Math.max(hA,hB)+2*pad-3;
-  const gh=24,footH=118;
-  if(!room(gh+bodyH+footH)){newPage()}
-  const gt=PH-y;
-  /* cuerpo + cabecera garantía */
-  path(rr(MX,gt+gh-4,CW,bodyH+4,5),{borderColor:K,borderWidth:1.1});
-  path(rr(MX,gt,CW,gh,5),{color:K});
-  const sx=MX+9,sy2=gt+4;
-  path(`M${sx+8} ${sy2}L${sx+16} ${sy2+3}V${sy2+9}Q${sx+16} ${sy2+15} ${sx+8} ${sy2+18}Q${sx} ${sy2+15} ${sx} ${sy2+9}V${sy2+3}Z`,{color:W});
-  path(`M${sx+4.2} ${sy2+9.2}L${sx+7.2} ${sy2+12}L${sx+12} ${sy2+6.2}`,{borderColor:RED,borderWidth:1.6});
-  let hx=MX+32;
-  hx+=T('GARANTÍA ',hx,PH-(gt+15.5),{f:B,sz:11,sp:.8,c:W});
-  hx+=T('SPIDER STORE',hx,PH-(gt+15.5),{f:B,sz:11,sp:.8,c:rgb(1,.45,.5)});
-  T(' · '+meses+' MESES',hx,PH-(gt+15.5),{f:B,sz:11,sp:.8,c:W});
-  T('Lo que cubre y lo que no, clarito.',MX+CW-9,PH-(gt+15),{f:O,sz:7.6,al:'r',c:W});
-  const drawCol=(arr,x0)=>{let cy=PH-(gt+gh+pad-1);
-    arr.forEach(b=>{
-      const ccx=x0+5.2,ccy=cy-ld*.5-1.2;
-      pg.drawCircle({x:ccx,y:ccy,size:4.8,borderColor:K,borderWidth:.8,color:W});
-      T(String(b.n),ccx,ccy-2,{f:B,sz:5.6,al:'c'});
-      b.lines.forEach((ln,li)=>ln.forEach(o=>{pg.drawText(o.w,{x:x0+14+o.x,y:cy-ld*(li+1)+2.2,size:fs,font:o.f,color:K})}));
-      cy-=b.h});};
-  drawCol(colA,MX+pad);drawCol(colB,MX+pad+colW+cg);
-  y-=gh+bodyH-4+16;
-
-  /* ---- firmas ---- */
-  if(!room(footH-10))newPage();
-  y-=26;
-  [[MX+CW*.25,'ENTREGUÉ CONFORME'],[MX+CW*.75,'RECIBÍ CONFORME']].forEach(s=>{dash(s[0]-82,PH-y,s[0]+82,{solid:true,c:K,th:.9});T(s[1],s[0],y-10,{f:B,sz:6.6,sp:1,al:'c',c:GR})});
-  y-=24;
-  /* ---- pie ---- */
-  const bt=PH-y,bwid=150;
-  path(rr(PW/2-bwid/2,bt,bwid,20,10),{color:W,borderColor:K,borderWidth:1.2});
-  const t1='¡Gracias por tu ',t2='compra',t3='!',szb=10.5;
-  const wTot=wd(clean(t1,B),B,szb)+wd(t2,B,szb)+wd(t3,B,szb);let px=PW/2-wTot/2;
-  px+=T(t1,px,PH-(bt+13.8),{f:B,sz:szb});px+=T(t2,px,PH-(bt+13.8),{f:B,sz:szb,c:RED});T(t3,px,PH-(bt+13.8),{f:B,sz:szb});
-  T([cf.tel,cf.dir].filter(Boolean).join('  ·  '),PW/2,PH-(bt+34),{f:F,sz:7.6,al:'c',c:GR});
-  const l3=[cf.horario,cf.redes].filter(Boolean).join('  ·  ');
-  if(l3)T(l3,PW/2,PH-(bt+44),{f:F,sz:7.6,al:'c',c:GR});
+  /* total */
+  t+=7;
+  const tbw=150,tbh=16;
+  const son=wrap('Son: '+cap(numLetras(ent))+' '+pad2(cent)+'/100 bolivianos.',B,7.2,CW-tbw-16);
+  const ob=v.obs?wrap('Obs.: '+v.obs,F,6.2,CW-tbw-16):[];
+  let sy=t+7;son.forEach(s=>{T(s,MX+2,sy,{f:B,sz:7.2});sy+=8.4});ob.forEach(s=>{T(s,MX+2,sy,{f:O,sz:6.2,c:GR});sy+=7.4});
+  path(rr(HW-MX-tbw,t,tbw,tbh,4),{color:K});
+  T('TOTAL',HW-MX-tbw+8,t+11,{f:B,sz:7.4,sp:.8,c:W});T(fmt(c.total),HW-MX-6,t+11.4,{f:B,sz:10,al:'r',c:W});
+  if(res)[['A cuenta',c.cobrado],['Saldo',c.saldo]].forEach((r,q)=>{const yy=t+tbh+9+q*10;T(r[0],HW-MX-tbw+8,yy,{f:F,sz:7.4});T(fmt(r[1]),HW-MX-6,yy,{f:B,sz:7.8,al:'r'});dash(HW-MX-tbw,yy+2.6,HW-MX-2)});
+  /* zona fija abajo: aviso, firmas y pie */
+  T('Las condiciones de la garantía están impresas en el reverso. Al retirar el producto o firmar, el cliente declara haberlas leído y aceptado.',HW/2,NOTE_T+6,{f:O,sz:5.8,al:'c',c:GR});
+  const fy=HH-43;
+  [[MX+CW*.25,'ENTREGUÉ CONFORME'],[MX+CW*.75,'RECIBÍ CONFORME']].forEach(s=>{dash(s[0]-78,fy,s[0]+78,{solid:true,c:K,th:.7});T(s[1],s[0],fy+7,{f:B,sz:5,sp:.8,al:'c',c:GR})});
+  const rest='   ·   '+[cf.tel,cf.dir,cf.horario,cf.redes].filter(Boolean).join('  ·  ');
+  const g1='¡Gracias por tu compra!',w1=wd(clean(g1,B),B,7),w2=wd(clean(rest,F),F,5.6),x0=HW/2-(w1+w2)/2;
+  T(g1,x0,HH-26,{f:B,sz:7});T(rest,x0+w1,HH-26,{f:F,sz:5.6,c:GR});
   return {bytes:await doc.save(),pages:doc.getPageCount()};
 }
-async function notaPdf(v){
-  for(const fs of [7.3,7,6.7,6.45]){const r=await notaPdfBuild(v,fs);if(r.pages===1)return r.bytes}
-  return (await notaPdfBuild(v,7.2)).bytes;
+
+/* Texto impreso en el reverso: las 17 clausulas, resumidas sin quitar ninguna */
+const GAR_IMP=[
+'Vigencia. Esta garantía dura ______ meses desde la fecha de la nota y cubre solo defectos de fabricación del producto nuevo entregado, tal como figura en la descripción.',
+'Requisitos. Para todo reclamo se debe presentar esta nota de venta y el producto completo, con caja, accesorios, número de serie, sellos y etiquetas intactos y legibles; el número de serie debe coincidir con el de la nota. Sin nota de venta no hay garantía.',
+'Prueba al entregar. Los productos que pueden probarse en tienda (teclados, mouse, monitores, auriculares, controles, consolas, etc.) se prueban con el cliente al entregarlos. Lo que se pudo ver y comprobar en esa prueba (funcionamiento, imagen, píxeles, teclas, botones, estado físico y estético) queda aceptado al retirar el producto. La garantía cubre las fallas de fabricación que aparezcan después, con uso normal.',
+'Exclusiones. Se anula la garantía si hay golpes, caídas, aplastamiento, rayones, pines o conectores doblados, quemados o forzados; humedad, líquidos, óxido o sulfatación; picos o bajas de voltaje, descargas o falta de estabilizador; sobrecalentamiento por mala ventilación o polvo; sellos o etiquetas rotos, retirados o alterados; apertura, reparación o manipulación por terceros; cambios de BIOS o firmware; overclock o voltajes fuera de especificación.',
+'Uso no cubierto. No se cubre el uso en minería de criptomonedas, el trabajo continuo 24/7 con cargas industriales ni cualquier uso fuera de lo indicado por el fabricante.',
+'Desgaste. No se cubren piezas de desgaste ni consumibles (pasta y almohadillas térmicas, cables, conectores, baterías, empaques) ni daños estéticos por el uso.',
+'Equipos armados. Los componentes se abren e instalan en la tienda para armar el equipo; es parte normal del servicio y no anula la garantía. Se entregan con sus cajas y accesorios originales. Se cubren los componentes descritos en la nota, identificados por su número de serie, y las fallas de ensamblaje atribuibles a la tienda. La garantía se anula para el componente retirado, cambiado, abierto, desarmado o reparado por terceros, o si se rompen los sellos de la tienda.',
+'Software y mantenimiento. No se cubren sistema operativo, programas, controladores, licencias, virus ni configuraciones del cliente. Se recomienda limpieza y mantenimiento periódicos: el polvo acumulado, el mal uso de la energía eléctrica y la falta de estabilizador no son defecto. Si el cliente amplía o cambia piezas con terceros, la tienda no garantiza el funcionamiento del equipo con ellas.',
+'Cambios en equipos armados. Como las cajas de los componentes se abren para el ensamblaje, no hay cambio ni devolución de componentes sueltos de un equipo armado, salvo falla de fabricación cubierta por esta garantía.',
+'Diagnóstico. La tienda revisa el producto y, si corresponde, lo envía al proveedor o fabricante; el diagnóstico técnico define si el defecto es de fabricación. La revisión o reparación demora hasta 30 días calendario y puede ampliarse por trámite del proveedor, con aviso al cliente.',
+'Solución. Si la falla está cubierta, la tienda elegirá entre reparar, reponer por un producto igual o equivalente, o emitir una nota de crédito. No se devuelve dinero en efectivo. El producto repuesto continúa con el plazo restante de la garantía original.',
+'Compatibilidad. La tienda no responde por incompatibilidades con piezas o equipos del cliente que no haya revisado y confirmado por escrito, ni por rendimiento, temperaturas o consumo distintos a los del fabricante.',
+'Responsabilidad. La responsabilidad de la tienda se limita al valor pagado por el producto. No responde por pérdida de datos, software, licencias, lucro cesante ni daños indirectos; el cliente debe respaldar su información.',
+'Entrega y reclamos. El cliente revisa cantidad, accesorios y estado del producto al recibirlo. Después de retirarlo no se aceptan reclamos por daños estéticos, faltantes ni accesorios no reportados en ese momento.',
+'Cambios y devoluciones. Los productos entregados en buen estado no tienen cambio ni devolución, salvo que la tienda lo acepte por escrito en esta nota.',
+'Reservas y pedidos. En productos bajo pedido, el pedido al proveedor se hace al recibir la reserva. Si el cliente desiste después, la reserva cubre los gastos del pedido y no se reembolsa, salvo que la tienda no entregue el producto en el plazo informado.',
+'Conformidad. Al retirar el producto o firmar, el cliente declara que leyó estas condiciones en la entrega, las entendió y está conforme con ellas y con el producto recibido, probado y revisado.'
+];
+/* ----- reverso: garantia fija, igual en todas las hojas ----- */
+async function garantiaHalfBuild(){
+  const {PDFDocument}=PDFLib;
+  const doc=await PDFDocument.create();
+  doc.setTitle('Garantía '+(S.cfg.tienda||'Spider Store'));doc.setProducer('Spider Store');doc.setCreator('Spider Store · Ventas');
+  const k=await pdfKit(doc),{F,B,O,K,RED,GR,W,path,rr,T,dash,wrapRich,circle}=k;
+  k.page();
+  /* cabecera */
+  const bx=MX+8,bt=24,bh=19;
+  path(rr(MX+8,bt,CW-16,bh,4),{color:K});
+  const sx=MX+16,sy=bt+3;
+  path(`M${sx+6} ${sy}L${sx+12} ${sy+2.4}V${sy+7}Q${sx+12} ${sy+11.5} ${sx+6} ${sy+13.5}Q${sx} ${sy+11.5} ${sx} ${sy+7}V${sy+2.4}Z`,{color:W});
+  path(`M${sx+3.2} ${sy+7}L${sx+5.4} ${sy+9}L${sx+9} ${sy+4.6}`,{borderColor:RED,borderWidth:1.3});
+  let hx=MX+34;
+  hx+=T('GARANTÍA ',hx,bt+13,{f:B,sz:10.5,sp:.8,c:W});
+  hx+=T('SPIDER STORE',hx,bt+13,{f:B,sz:10.5,sp:.8,c:rgb255()});
+  T('Condiciones que el cliente acepta al firmar',MX+CW-16,bt+12.5,{f:O,sz:7.2,al:'r',c:W});
+  function rgb255(){return PDFLib.rgb(1,.45,.5)}
+  /* datos a llenar a mano */
+  const fy=bt+bh+14,fld=(lab,x,w,suf)=>{
+    const lw=T(lab,x,fy,{f:B,sz:6.6,sp:.3});
+    const sw=suf?k.wd(suf,F,6.6)+3:0;
+    dash(x+lw+4,fy+1.5,x+w-sw,{solid:true,c:K,th:.6});
+    if(suf)T(suf,x+w,fy,{f:F,sz:6.6,al:'r'});
+  };
+  const gp=12,wN=104,wC=200,wV=118,wF=CW-16-wN-wC-wV-3*gp;
+  let fx=MX+8;
+  fld('N.º DE NOTA',fx,wN);fx+=wN+gp;
+  fld('CLIENTE',fx,wC);fx+=wC+gp;
+  fld('VIGENCIA',fx,wV,'meses');fx+=wV+gp;
+  fld('FECHA',fx,wF);
+  /* condiciones (todas, completas) */
+  const cl=(String(S.cfg.cond||'').trim()?condLines({reserva:true,armado:true},'______'):GAR_IMP).map(l=>{const m=l.match(/^(.{2,42}?\.)\s+(.*)$/);return m?[m[1],m[2]]:['',l]});
+  const top0=fy+8,bot=HH-58,avail=bot-top0;
+  const pad=6,cg=14,colW=(CW-16-2*pad-cg)/2,txW=colW-13;
+  let fs=8,res=null;
+  for(fs=8;fs>=5.4;fs=Math.round((fs-.1)*10)/10){
+    const ld=fs*1.16;
+    const blocks=cl.map((p,q)=>{const lines=wrapRich([{t:p[0]+(p[0]?' ':''),f:B},{t:p[1],f:F}],fs,txW);return {n:q+1,lines,h:lines.length*ld+2.6}});
+    let split=1,best=1e9;
+    for(let q=1;q<blocks.length;q++){const a=blocks.slice(0,q).reduce((x,b)=>x+b.h,0),c=blocks.slice(q).reduce((x,b)=>x+b.h,0),m=Math.max(a,c);if(m<best){best=m;split=q}}
+    const A=blocks.slice(0,split),Bc=blocks.slice(split);
+    const hA=A.reduce((a,b)=>a+b.h,0),hB=Bc.reduce((a,b)=>a+b.h,0),H=Math.max(hA,hB)+2*pad;
+    res={fs,ld,A,Bc,H};if(H<=avail)break;
+  }
+  const {A,Bc,H,ld}=res;
+  path(rr(MX+8,top0,CW-16,H,5),{borderColor:K,borderWidth:1});
+  const drawCol=(arr,x0)=>{let cy=top0+pad;
+    arr.forEach(b=>{
+      circle(x0+4.6,cy+ld*.62,4.2,{borderColor:K,borderWidth:.7,color:W});
+      T(String(b.n),x0+4.6,cy+ld*.62+2,{f:B,sz:5.2,al:'c'});
+      b.lines.forEach((ln,li)=>ln.forEach(o=>T(o.w,x0+13+o.x,cy+ld*(li+1)-1,{f:o.f,sz:res.fs})));
+      cy+=b.h});};
+  drawCol(A,MX+8+pad);drawCol(Bc,MX+8+pad+colW+cg);
+  /* aceptacion y firmas */
+  const sy2=HH-52;
+  [[MX+CW*.27,'FIRMA Y ACLARACIÓN DEL CLIENTE   ·   C.I.:'],[MX+CW*.73,'FIRMA Y SELLO DE LA TIENDA']].forEach(s=>{dash(s[0]-95,sy2+8,s[0]+95,{solid:true,c:K,th:.8});T(s[1],s[0],sy2+16,{f:B,sz:5.6,sp:.6,al:'c',c:GR})});
+  const cf=S.cfg;
+  T([cf.tienda,cf.tel,cf.dir].filter(Boolean).join('  ·  '),HW/2,HH-24,{f:F,sz:6.2,al:'c',c:GR});
+  return {bytes:await doc.save(),fs:res.fs,fits:res.H<=avail};
 }
+
+/* ----- hojas carta: nota arriba/abajo, o garantia 2 por hoja ----- */
+async function aCarta(halfBytes,pos){
+  const {PDFDocument}=PDFLib;
+  const src=await PDFDocument.load(halfBytes),out=await PDFDocument.create();
+  const eps=await out.embedPdf(src,src.getPageIndices());
+  const F=await out.embedFont(PDFLib.StandardFonts.Helvetica);
+  eps.forEach(ep=>{
+    const p=out.addPage([HW,792]);
+    if(pos==='both'){p.drawPage(ep,{x:0,y:HH});p.drawPage(ep,{x:0,y:0});
+      p.drawLine({start:{x:20,y:HH},end:{x:HW-20,y:HH},thickness:.5,color:PDFLib.rgb(.45,.45,.45),dashArray:[4,3]});
+      const s='corta por la línea';p.drawText('corta por la linea',{x:HW/2-28,y:HH+2.5,size:5.2,font:F,color:PDFLib.rgb(.45,.45,.45)});}
+    else p.drawPage(ep,{x:0,y:pos==='bottom'?0:HH});
+  });
+  out.setProducer('Spider Store');
+  return out.save();
+}
+async function notaPdf(v){return (await notaPdfBuild(v)).bytes}
+async function notaPdfCarta(v,pos){return aCarta(await notaPdf(v),pos)}
+async function garantiaPdf(){return aCarta((await garantiaHalfBuild()).bytes,'both')}
+
 
 function waNumber(s){
   let d=String(s==null?'':s).replace(/\D/g,'');
@@ -1188,7 +1242,8 @@ function openNota(v){
   '<div class="row" style="margin-top:10px">'+(sh?'<button class="btn blue" id="pdfbtn" data-act="share-nota">Compartir PDF</button><button class="btn" data-act="dl-nota">Descargar PDF</button>':'<button class="btn blue" id="pdfbtn" data-act="dl-nota">Descargar PDF</button>')+'<a class="btn wa" id="wa" href="#" target="_blank" rel="noopener noreferrer">Abrir chat de WhatsApp</a></div>'+
   '<p class="mut small" id="wahint" style="margin-top:8px"></p>'+
   '<p class="mut small" style="margin-top:4px">'+(sh?'En el celular: toca «Compartir PDF», elige WhatsApp y luego el contacto; el archivo va adjunto. ':'Descarga el PDF, abre el chat con el botón verde y arrastra el archivo al chat (o usa el clip → Documento). ')+'WhatsApp no permite adjuntar archivos desde un enlace, por eso el PDF se envía con estos pasos.</p>'+
-  '<div class="row" style="margin-top:6px"><button class="btn sm" data-act="copy-wa">Copiar saludo</button><button class="btn sm" data-act="dl-html">Versión para imprimir (HTML)</button></div></div>'+
+  '<div class="row" style="margin-top:6px"><button class="btn sm" data-act="copy-wa">Copiar saludo</button><button class="btn sm" data-act="dl-html">Versión para imprimir (HTML)</button></div>'+
+  '<p class="mut small" style="margin:10px 0 4px">Para imprimir en hoja carta (la nota queda en una mitad):</p><div class="row"><button class="btn sm" data-act="dl-nota-carta" data-pos="top">Carta · mitad de arriba</button><button class="btn sm" data-act="dl-nota-carta" data-pos="bottom">Carta · mitad de abajo</button></div></div>'+
   '<div class="nwrap" id="nwrap"><div id="nscale">'+notaInner(v)+'</div></div><div class="actions" style="justify-content:flex-start"><button class="btn" data-act="close">Listo</button></div>',true);
   updateWa();fitNota();setTimeout(fitNota,200);setTimeout(fitNota,800);
 }
@@ -1198,6 +1253,15 @@ async function getPdf(){
 async function downloadNota(){
   if(!curNota)return;
   try{const b=await getPdf();await saveFile('nota-de-venta-'+pad4(curNota.num)+'.pdf',b,'application/pdf');toast('PDF descargado')}
+  catch(e){toast('No se pudo crear el PDF')}
+}
+async function downloadNotaCarta(pos){
+  if(!curNota)return;
+  try{const b=await notaPdfCarta(curNota,pos==='bottom'?'bottom':'top');await saveFile('nota-'+pad4(curNota.num)+'-carta-'+(pos==='bottom'?'abajo':'arriba')+'.pdf',b,'application/pdf');toast('PDF listo para imprimir')}
+  catch(e){toast('No se pudo crear el PDF')}
+}
+async function downloadGarantia(){
+  try{const b=await garantiaPdf();await saveFile('garantia-spider-store-2-por-hoja.pdf',b,'application/pdf');toast('PDF de garantía listo')}
   catch(e){toast('No se pudo crear el PDF')}
 }
 async function shareNota(){
@@ -1261,6 +1325,8 @@ document.addEventListener('click',e=>{
   if(a==='open-venta')return openVenta(d.id);
   if(a==='show-nota'){const v=S.ventas.find(x=>x.id===d.id);if(v)openNota(v);return}
   if(a==='dl-nota')return downloadNota();
+  if(a==='dl-nota-carta')return downloadNotaCarta(d.pos);
+  if(a==='dl-garantia')return downloadGarantia();
   if(a==='dl-html')return downloadNotaHtml();
   if(a==='copy-wa'){if(!curNota)return;try{navigator.clipboard.writeText(waText(curNota)).then(()=>toast('Mensaje copiado'),()=>toast('No se pudo copiar'))}catch(err){toast('No se pudo copiar')}return}
   if(a==='cobro')return openCobro(d.id);
