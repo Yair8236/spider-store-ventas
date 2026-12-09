@@ -1083,7 +1083,7 @@ async function notaPdfBuild(v){
       if(sr){cx+=T('N.º SERIE',cx,b,{f:B,sz:4.4,c:GR,sp:.3})+4;T(sr,cx,b,{f:M,sz:SS})}}
     const mid=t+rh/2;
     T(String(n0(i.qty)),xq+cols.q/2,mid+2.8,{f:B,sz:8.6,al:'c'});
-    if(g){T(n0(i.garantia)+' meses',xg+cols.g/2,mid-.2,{f:B,sz:7,al:'c'});T('hasta '+fmtD(g.hasta),xg+cols.g/2,mid+6,{f:F,sz:5,al:'c',c:GR})}
+    if(g){if(rh<17)T(n0(i.garantia)+' meses',xg+cols.g/2,mid+2.6,{f:B,sz:7,al:'c'});else{T(n0(i.garantia)+' meses',xg+cols.g/2,mid-.2,{f:B,sz:7,al:'c'});T('hasta '+fmtD(g.hasta),xg+cols.g/2,mid+6,{f:F,sz:5,al:'c',c:GR})}}
     else T('—',xg+cols.g/2,mid+2.8,{f:F,sz:7.5,al:'c'});
     T(fmt(i.precio),xs-5,mid+2.8,{f:F,sz:7.6,al:'r'});
     T(fmt(itemSub(i)),MX+CW-5,mid+2.8,{f:B,sz:8.4,al:'r'});
